@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plan de Estudios · Ingeniería en Diseño Automotriz · UPAEP</title>
+<style>
+:root{
+  --bg:#0f1117;--surface:#1a1d27;--surface2:#22263a;
+  --border:rgba(255,255,255,0.09);--border-strong:rgba(255,255,255,0.2);
+  --text:#e8eaf0;--text2:#8b90a7;--accent:#5B8DEF;
+  --arrow-idle:rgba(255,255,255,0.42);
+  --card-bg:#1a1d27;--card-name:#fff;
+  --pill-bg:rgba(255,255,255,.09);--pill-fg:#8b90a7;
+  --radius:10px;--card-w:168px;--gap-x:18px;--gap-y:14px;
+}
+[data-theme="light"]{
+  --bg:#eef0f5;--surface:#fff;--surface2:#f5f6fa;
+  --border:rgba(0,0,0,0.1);--border-strong:rgba(0,0,0,0.22);
+  --text:#1a1d2e;--text2:#5a6070;--accent:#2563EB;
+  --arrow-idle:rgba(40,50,90,0.55);
+  --card-bg:#fff;--card-name:#111827;
+  --pill-bg:rgba(0,0,0,.06);--pill-fg:#5a6070;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;overflow-x:hidden;transition:background .22s,color .22s}
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:13px 26px 11px;position:sticky;top:0;z-index:100}
+.header-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo-block h1{font-size:15px;font-weight:700;color:var(--text)}
+.logo-block p{font-size:10px;color:var(--text2);margin-top:1px;letter-spacing:.05em;text-transform:uppercase}
+.header-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.btn-icon{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:8px;font-size:11.5px;font-weight:600;cursor:pointer;border:1px solid var(--border-strong);background:var(--surface2);color:var(--text);transition:background .14s,border-color .14s;white-space:nowrap}
+.btn-icon:hover{border-color:var(--accent)}
+.btn-icon svg{width:14px;height:14px;flex-shrink:0}
+.badge{display:inline-flex;align-items:center;gap:6px;background:rgba(91,141,239,.12);border:1px solid rgba(91,141,239,.28);border-radius:20px;padding:4px 11px;font-size:11px;color:var(--accent)}
+.badge span{width:6px;height:6px;background:var(--accent);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+.controls{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:8px 26px 7px;background:var(--surface2);border-bottom:1px solid var(--border)}
+.search-wrap{position:relative;flex:1;min-width:150px;max-width:250px}
+.search-wrap input{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:6px 10px 6px 29px;font-size:12.5px;outline:none;transition:border-color .18s}
+.search-wrap input:focus{border-color:var(--accent)}
+.search-wrap input::placeholder{color:var(--text2)}
+.search-wrap svg{position:absolute;left:8px;top:50%;transform:translateY(-50%);opacity:.4;pointer-events:none}
+.filter-chips{display:flex;gap:5px;flex-wrap:wrap}
+.chip{padding:4px 10px;border-radius:16px;font-size:10.5px;font-weight:600;cursor:pointer;border:1.5px solid transparent;transition:all .15s;white-space:nowrap;user-select:none}
+.chip.active{opacity:1}
+.chip:not(.active){opacity:.3;filter:saturate(0.2)}
+.chip:hover:not(.active){opacity:.65}
+.stats-bar{display:flex;border-bottom:1px solid var(--border);background:var(--surface)}
+.stat{flex:1;text-align:center;padding:8px 5px;border-right:1px solid var(--border)}
+.stat:last-child{border-right:none}
+.stat-num{font-size:19px;font-weight:700;color:var(--text)}
+.stat-lbl{font-size:9px;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-top:1px}
+.scroll-container{overflow-x:auto;padding:20px 26px 34px}
+.malla{display:flex}
+.semestre-col{flex:0 0 auto;width:calc(var(--card-w)+var(--gap-x));display:flex;flex-direction:column}
+.sem-header{text-align:center;padding:0 0 11px;font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);border-bottom:2px solid var(--border);margin-bottom:11px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.sem-num{font-size:20px;font-weight:800;color:var(--text);line-height:1}
+.cards-col{display:flex;flex-direction:column;gap:var(--gap-y);padding-right:var(--gap-x)}
+.card{width:var(--card-w);min-height:88px;border-radius:var(--radius);padding:10px 11px 9px;position:relative;cursor:pointer;border-top:3px solid transparent;background:var(--card-bg);border-left:1px solid var(--border);border-right:1px solid var(--border);border-bottom:1px solid var(--border);transition:transform .17s,box-shadow .17s,opacity .18s;user-select:none}
+.card:hover{transform:translateY(-2px) scale(1.01);box-shadow:0 8px 26px rgba(0,0,0,.26)}
+.card.dimmed{opacity:.12}
+.card.highlighted{box-shadow:0 0 0 2.5px var(--accent),0 5px 20px rgba(0,0,0,.28)}
+.card.prereq{box-shadow:0 0 0 2.5px #22c55e,0 5px 20px rgba(34,197,94,.2)}
+.card.successor{box-shadow:0 0 0 2.5px #f59e0b,0 5px 20px rgba(245,158,11,.2)}
+.card-clave{font-size:9px;font-weight:700;letter-spacing:.08em;opacity:.68;text-transform:uppercase;margin-bottom:3px}
+.card-name{font-size:11px;font-weight:600;line-height:1.35;color:var(--card-name)}
+.card-footer{display:flex;gap:5px;margin-top:7px;align-items:center}
+.pill{font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;background:var(--pill-bg);color:var(--pill-fg);letter-spacing:.04em}
+.dot-prereq{position:absolute;right:7px;bottom:7px;width:6px;height:6px;border-radius:50%;background:#22c55e;opacity:.7}
+#arrows-svg{position:absolute;top:0;left:0;pointer-events:none;overflow:visible}
+.grid-wrap{position:relative}
+/* Marching ants: left→right, smooth, period = dasharray sum */
+@keyframes march{from{stroke-dashoffset:26}to{stroke-dashoffset:0}}
+.legend{background:var(--surface);border-top:1px solid var(--border);padding:13px 26px;display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.legend-title{font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--text2);margin-right:4px}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text2);white-space:nowrap}
+.legend-dot{width:9px;height:9px;border-radius:3px;flex-shrink:0}
+.panel-overlay{position:fixed;inset:0;background:rgba(0,0,0,.48);z-index:200;display:none;backdrop-filter:blur(3px)}
+.panel-overlay.open{display:block}
+.panel{position:fixed;right:0;top:0;bottom:0;width:324px;max-width:90vw;background:var(--surface2);border-left:1px solid var(--border);z-index:201;padding:24px 20px;overflow-y:auto;transform:translateX(100%);transition:transform .25s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;gap:16px}
+.panel.open{transform:translateX(0)}
+.panel-color-bar{height:4px;border-radius:4px;margin-bottom:2px}
+.panel-clave{font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--text2);text-transform:uppercase}
+.panel-name{font-size:18px;font-weight:700;color:var(--text);line-height:1.3}
+.panel-section{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text2);margin-bottom:6px}
+.panel-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.panel-stat{background:var(--surface);border-radius:8px;padding:10px;border:1px solid var(--border)}
+.panel-stat-num{font-size:22px;font-weight:800;color:var(--text)}
+.panel-stat-lbl{font-size:9px;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.rel-card{background:var(--surface);border-radius:8px;padding:9px 11px;border-left:3px solid;margin-bottom:5px;cursor:pointer;transition:background .13s}
+.rel-card:hover{background:var(--bg)}
+.rel-name{font-size:11.5px;font-weight:600;color:var(--text)}
+.rel-clave{font-size:9.5px;color:var(--text2);margin-top:2px}
+.close-btn{position:absolute;top:13px;right:13px;background:var(--surface);border:1px solid var(--border);color:var(--text);width:27px;height:27px;border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:background .13s}
+.close-btn:hover{background:var(--bg)}
+.linea-badge{display:inline-block;padding:3px 9px;border-radius:6px;font-size:11px;font-weight:700;margin-top:2px}
+.optativas-section{padding:0 26px 26px}
+.opt-title{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);margin-bottom:12px;border-top:1px solid var(--border);padding-top:17px}
+.opt-grid{display:flex;gap:13px;flex-wrap:wrap}
+.opt-group{background:var(--surface);border:1px dashed var(--border-strong);border-radius:10px;padding:10px 12px}
+.opt-group-title{font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text2);margin-bottom:7px}
+.opt-cards{display:flex;gap:7px;flex-wrap:wrap}
+@media(max-width:640px){header,.controls,.legend,.optativas-section{padding-left:14px;padding-right:14px}.scroll-container{padding:12px}.stats-bar{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-top">
+    <div class="logo-block">
+      <h1>Ingeniería en Diseño Automotriz</h1>
+      <p>Universidad Popular Autónoma del Estado de Puebla · Plan 01</p>
+    </div>
+    <div class="header-actions">
+      <div class="badge"><span></span>Plan de Estudios Interactivo</div>
+      <button class="btn-icon" id="themeToggle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="5"/>
+          <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+        <span id="themeLabel">Modo claro</span>
+      </button>
+      <button class="btn-icon" id="pdfBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/>
+        </svg>
+        <span id="pdfLabel">PDF</span>
+      </button>
+    </div>
+  </div>
+</header>
+<div class="stats-bar" id="statsBar"></div>
+<div class="controls">
+  <div class="search-wrap">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13">
+      <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+    </svg>
+    <input type="text" id="searchInput" placeholder="Buscar materia o clave…">
+  </div>
+  <div class="filter-chips" id="filterChips"></div>
+</div>
+<div class="scroll-container" id="scrollContainer">
+  <div class="grid-wrap" id="gridWrap">
+    <svg id="arrows-svg"></svg>
+    <div class="malla" id="malla"></div>
+  </div>
+</div>
+<div class="optativas-section" id="optativasSection"></div>
+<div class="legend" id="legend"><span class="legend-title">Áreas</span></div>
+<div class="panel-overlay" id="overlay"></div>
+<div class="panel" id="panel">
+  <button class="close-btn" id="closePanel">✕</button>
+  <div id="panelContent"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+/* ══════════════════════════════════════════════════
+   GOOGLE SHEETS — FUENTE ÚNICA DE VERDAD
+   Hoja pública: cualquier persona con el enlace puede leer
+   Sheet ID: 1S_Qod7AIMLROootS21jlbfBVbD7NQMlp_dYrx__ezYM
+   Hojas leídas: "Materias" y "Seriaciones"
+══════════════════════════════════════════════════ */
+const SHEET_ID='1S_Qod7AIMLROootS21jlbfBVbD7NQMlp_dYrx__ezYM';
+
+/* ── URLs de acceso al Sheet ──
+   Google permite tres métodos para leer un sheet público desde el navegador.
+   Intentamos en orden hasta que uno funcione (diferentes entornos/CORS).
+   1. export?format=csv  — más confiable cuando está publicado
+   2. gviz/tq?tqx=out:csv — API de visualización, admite CORS
+   3. Proxy CORS público  — fallback si los anteriores fallan por file:// origin
+*/
+function csvUrls(sheet){
+  const enc=encodeURIComponent(sheet);
+  return [
+    `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&sheet=${enc}`,
+    `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${enc}`,
+    `https://corsproxy.io/?url=${encodeURIComponent(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&sheet=${enc}`)}`,
+  ];
+}
+
+/* Parser CSV robusto — maneja comillas, comas internas, saltos de línea */
+function parseCsv(raw){
+  const rows=[];let row=[];let cell='';let q=false;
+  for(let i=0;i<raw.length;i++){
+    const c=raw[i],n=raw[i+1];
+    if(c==='"'){if(q&&n==='"'){cell+='"';i++;}else q=!q;}
+    else if(c===','&&!q){row.push(cell.trim());cell='';}
+    else if((c==='\n'||c==='\r')&&!q){
+      if(c==='\r'&&n==='\n')i++;
+      row.push(cell.trim());if(row.some(v=>v))rows.push(row);
+      row=[];cell='';
+    } else cell+=c;
+  }
+  row.push(cell.trim());if(row.some(v=>v))rows.push(row);
+  return rows;
+}
+
+/* Mapea filas a objetos usando la primera fila como cabecera */
+function toObjects(rows){
+  if(rows.length<2)return[];
+  const hdr=rows[0].map(h=>h.replace(/^"|"$/g,'').trim());
+  return rows.slice(1)
+    .map(r=>{const o={};hdr.forEach((h,i)=>o[h]=(r[i]||'').replace(/^"|"$/g,'').trim());return o;})
+    .filter(o=>Object.values(o).some(v=>v));
+}
+
+async function fetchSheet(name){
+  const urls=csvUrls(name);
+  let lastErr;
+  for(const url of urls){
+    try{
+      const res=await fetch(url,{mode:'cors',credentials:'omit'});
+      if(!res.ok)throw new Error(`HTTP ${res.status}`);
+      const text=await res.text();
+      /* Detectar si Google devolvió HTML de login en lugar de CSV */
+      if(text.trim().startsWith('<!'))throw new Error('Google devolvió HTML (posible problema de permisos)');
+      const rows=parseCsv(text);
+      if(rows.length<2)throw new Error('Hoja vacía o sin datos');
+      return toObjects(rows);
+    }catch(e){lastErr=e;}
+  }
+  throw new Error(`No se pudo leer "${name}": ${lastErr?.message||'error desconocido'}`);
+}
+
+const COLORS={
+  "Formación Humanista":"#F28B82","Idiomas":"#FB8C00","Emprendimiento":"#FDD663",
+  "Matemáticas":"#81C995","Física":"#6CB4E4","Programación":"#5BB974",
+  "Fundamento Automotriz":"#00ACC1","Dibujo y Metrología":"#7986CB",
+  "Gestión Automotriz":"#A78BFA","Mecánica":"#90A4AE","Sistema Eléctrico":"#F06292",
+  "Producción":"#4DB6AC","Proyectos":"#FF8A65","Automotriz":"#BA68C8",
+  "Tópicos Profesionales Universitarios":"#B0BEC5","Integración":"#EF9A9A",
+};
+
+/* Arrays globales — cargados 100% desde Google Sheets en tiempo de ejecución */
+window.MATERIAS=[];
+window.SERIACIONES=[];
+let OPTATIVAS=[];   /* se construye a partir de MATERIAS (Semestre="Optativa") */
+
+/* ── Convierte filas de la hoja "Materias" al formato interno ── */
+function rowToMateria(r){
+  return {
+    clave: r['Clave']||r['clave']||'',
+    nombre:r['Nombre']||r['nombre']||'',
+    sem:   r['Semestre']||r['semestre']||'',
+    cr:    parseInt(r['Creditos']||r['Créditos']||r['creditos']||5,10)||5,
+    uc:    parseInt(r['UC']||r['uc']||5,10)||5,
+    linea: r['Linea_Curricular']||r['linea']||r['Linea']||'',
+  };
+}
+
+/* ── Construye OPTATIVAS agrupando las filas con sem="Optativa" ── */
+function buildOptativas(){
+  const opts=MATERIAS.filter(m=>m.sem==='Optativa'||m.sem==='optativa');
+  const grupos={};
+  opts.forEach(m=>{
+    const g=m.linea||'Otras';
+    if(!grupos[g])grupos[g]=[];
+    grupos[g].push(m);
+  });
+  return Object.entries(grupos).map(([grupo,materias])=>({grupo,materias}));
+}
+
+/* ── Carga todo desde Google Sheets y arranca la app ── */
+async function loadFromSheets(){
+  showLoader('Conectando con Google Sheets…');
+  try{
+    /* Hoja Materias */
+    showLoader('Cargando materias…');
+    const matRows=await fetchSheet('Materias');
+    window.MATERIAS=matRows.map(rowToMateria).filter(m=>m.clave&&m.nombre);
+
+    /* Hoja Seriaciones */
+    showLoader('Cargando seriaciones…');
+    const serRows=await fetchSheet('Seriaciones');
+    window.SERIACIONES=serRows
+      .map(r=>[
+        r['Clave_Prerequisito']||r['clave_prerequisito']||r['Prerequisito']||'',
+        r['Clave_Siguiente']||r['clave_siguiente']||r['Siguiente']||''
+      ])
+      .filter(([a,b])=>a&&b);
+
+    /* Optativas derivadas de la hoja Materias */
+    OPTATIVAS=buildOptativas();
+
+    hideLoader();
+    bootApp();
+  }catch(err){
+    showError(err.message);
+  }
+}
+
+/* ── UI de carga ── */
+function showLoader(msg){
+  let el=document.getElementById('loader');
+  if(!el){
+    el=document.createElement('div');
+    el.id='loader';
+    el.style.cssText='position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:500;font-size:14px;color:var(--text2)';
+    el.innerHTML=`
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" style="animation:spin 1s linear infinite">
+        <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+      </svg>
+      <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+      <span id="loaderMsg"></span>
+      <small style="opacity:.5;font-size:11px">Leyendo desde Google Sheets…</small>`;
+    document.body.appendChild(el);
+  }
+  document.getElementById('loaderMsg').textContent=msg;
+}
+function hideLoader(){const el=document.getElementById('loader');if(el)el.remove();}
+function showError(msg){
+  hideLoader();
+  const isFileProtocol=location.protocol==='file:';
+  const el=document.getElementById('loader')||document.createElement('div');
+  el.id='loader';
+  el.style.cssText='position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:500;padding:32px;text-align:center';
+  el.innerHTML=`
+    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#F28B82" stroke-width="2">
+      <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+    </svg>
+    <p style="font-size:15px;font-weight:600;color:var(--text)">No se pudo cargar el plan de estudios</p>
+    <p style="font-size:12px;color:var(--text2);max-width:460px">${msg}</p>
+    ${isFileProtocol?`
+    <div style="background:var(--surface2);border:1px solid var(--border-strong);border-radius:10px;padding:16px;max-width:480px;text-align:left;font-size:12px;color:var(--text2);line-height:1.7">
+      <strong style="color:var(--text)">⚠️ Estás abriendo el archivo desde tu disco (file://)</strong><br>
+      Los navegadores bloquean peticiones de red desde archivos locales por seguridad.<br><br>
+      <strong style="color:var(--text)">Soluciones:</strong><br>
+      1. Sube este HTML a cualquier hosting (GitHub Pages, Netlify, Google Drive → Vista previa, etc.)<br>
+      2. Úsalo desde Claude.ai donde el archivo se sirve con HTTPS<br>
+      3. Abre Chrome con: <code style="background:var(--surface);padding:2px 6px;border-radius:4px">--allow-file-access-from-files</code>
+    </div>`:`
+    <p style="font-size:11px;color:var(--text2);opacity:.7;max-width:420px">
+      Verifica que el Google Sheet sea público (Archivo → Compartir → Cualquier persona con el enlace → Lector) y recarga.
+    </p>`}
+    <button onclick="location.reload()" style="margin-top:8px;padding:8px 20px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface2);color:var(--text);cursor:pointer;font-size:13px">Reintentar</button>`;
+  document.body.appendChild(el);
+}
+
+/* ══ STATE ══ */
+const semOrder=["1","2","3","4","5","6","7","8","9"];
+let byKey={},semMap={},prereqOf={},successorOf={},cardEls={};
+let activeFilters=new Set(),searchQ='',activeCard=null,isDark=true;
+
+function rebuildLookups(){
+  byKey={};MATERIAS.forEach(m=>byKey[m.clave]=m);
+  semMap={};semOrder.forEach(s=>semMap[s]=[]);
+  MATERIAS.forEach(m=>{if(semMap[m.sem])semMap[m.sem].push(m)});
+  prereqOf={};successorOf={};
+  SERIACIONES.forEach(([a,b])=>{
+    if(!prereqOf[b])prereqOf[b]=[];prereqOf[b].push(a);
+    if(!successorOf[a])successorOf[a]=[];successorOf[a].push(b);
+  });
+}
+
+function renderStats(){
+  const bar=document.getElementById('statsBar');
+  const creds=MATERIAS.reduce((a,m)=>a+m.cr,0);
+  const lineas=new Set(MATERIAS.map(m=>m.linea)).size;
+  bar.innerHTML=`
+    <div class="stat"><div class="stat-num">${MATERIAS.length}</div><div class="stat-lbl">Materias</div></div>
+    <div class="stat"><div class="stat-num">${creds}</div><div class="stat-lbl">Créditos</div></div>
+    <div class="stat"><div class="stat-num">9</div><div class="stat-lbl">Semestres</div></div>
+    <div class="stat"><div class="stat-num">${SERIACIONES.length}</div><div class="stat-lbl">Seriaciones</div></div>
+    <div class="stat"><div class="stat-num">${lineas}</div><div class="stat-lbl">Líneas</div></div>`;
+}
+
+function renderChips(){
+  const lineas=[...new Set(MATERIAS.map(m=>m.linea))].sort();
+  const wrap=document.getElementById('filterChips');wrap.innerHTML='';
+  const all=document.createElement('div');
+  all.className='chip '+(activeFilters.size===0?'active':'');
+  all.style.cssText='background:rgba(128,128,128,.11);border-color:rgba(128,128,128,.3);color:var(--text)';
+  all.textContent='Todas';all.onclick=()=>{activeFilters.clear();renderChips();applyFilter()};
+  wrap.appendChild(all);
+  lineas.forEach(l=>{
+    const hex=COLORS[l]||'#888',on=activeFilters.has(l);
+    const c=document.createElement('div');
+    c.className='chip '+(on?'active':'');
+    c.style.cssText=`background:${hex}${on?'28':'14'};border-color:${hex}${on?'bb':'44'};color:${hex}`;
+    c.textContent=l;
+    c.onclick=()=>{
+      if(activeFilters.has(l))activeFilters.delete(l);else activeFilters.add(l);
+      renderChips();applyFilter();
+    };
+    wrap.appendChild(c);
+  });
+}
+
+function renderLegend(){
+  const leg=document.getElementById('legend');leg.innerHTML='<span class="legend-title">Áreas</span>';
+  Object.entries(COLORS).forEach(([name,hex])=>{
+    const item=document.createElement('div');item.className='legend-item';
+    item.innerHTML=`<div class="legend-dot" style="background:${hex}"></div>${name}`;
+    leg.appendChild(item);
+  });
+}
+
+function makeCard(m,extraStyle){
+  const color=COLORS[m.linea]||'#888';
+  const div=document.createElement('div');
+  div.className='card';div.id='card-'+m.clave;
+  if(extraStyle)Object.assign(div.style,extraStyle);
+  div.style.borderTopColor=color;
+  div.innerHTML=`
+    <div class="card-clave" style="color:${color}">${m.clave}</div>
+    <div class="card-name">${m.nombre}</div>
+    <div class="card-footer"><span class="pill">${m.cr} CR</span><span class="pill">${m.uc} UC</span></div>
+    ${(prereqOf[m.clave]||[]).length>0?'<div class="dot-prereq"></div>':''}`;
+  div.onclick=()=>openPanel(m);
+  div.addEventListener('mouseenter',()=>onHover(m.clave));
+  div.addEventListener('mouseleave',()=>onLeave());
+  cardEls[m.clave]=div;return div;
+}
+
+function renderMalla(){
+  const malla=document.getElementById('malla');malla.innerHTML='';cardEls={};
+  semOrder.forEach(s=>{
+    const col=document.createElement('div');col.className='semestre-col';
+    const hdr=document.createElement('div');hdr.className='sem-header';
+    hdr.innerHTML=`<span class="sem-num">${s}</span><span>Semestre</span>`;
+    col.appendChild(hdr);
+    const cards=document.createElement('div');cards.className='cards-col';
+    (semMap[s]||[]).forEach(m=>cards.appendChild(makeCard(m)));
+    col.appendChild(cards);malla.appendChild(col);
+  });
+}
+
+function renderOptativas(){
+  const sec=document.getElementById('optativasSection');
+  sec.innerHTML='<div class="opt-title">Materias Optativas</div>';
+  const grid=document.createElement('div');grid.className='opt-grid';
+  OPTATIVAS.forEach(og=>{
+    const grp=document.createElement('div');grp.className='opt-group';
+    grp.innerHTML=`<div class="opt-group-title">${og.grupo}</div>`;
+    const oc=document.createElement('div');oc.className='opt-cards';
+    og.materias.forEach(m=>oc.appendChild(makeCard(m,{width:'148px',minHeight:'80px'})));
+    grp.appendChild(oc);grid.appendChild(grp);
+  });
+  sec.appendChild(grid);
+}
+
+/* ══════════════════════════════════════════════════════
+   CORRIDOR-BASED ORTHOGONAL ROUTER
+   
+   Key insight: ALL vertical segments must travel through
+   the GAP (corridor) between two adjacent columns, never
+   through the horizontal span of any card column.
+
+   Column layout (0-indexed):
+     col i occupies x: [colLeft[i], colLeft[i] + CARD_W]
+     corridor i→i+1 center: colLeft[i] + CARD_W + GAP_X/2
+   
+   Algorithm for src_col → tgt_col (src_col < tgt_col):
+   1. Exit src card right edge → go horizontal to corridor(src_col)
+   2. Travel vertical in corridor(src_col) from y1 to y2
+   3. Travel horizontal from corridor(src_col) to corridor(tgt_col-1)
+      (if src_col+1 < tgt_col, i.e. spans multiple columns)
+      — but ONLY through corridors, not card zones
+   4. Travel vertical in corridor(tgt_col-1) to y2
+   5. Travel horizontal from corridor(tgt_col-1) to tgt card left edge
+   
+   For same-column (same semestre) connections:
+     Use right corridor (src_col corridor), loop around.
+   
+   Corner radius: 5px via arc.
+══════════════════════════════════════════════════════ */
+
+const CORNER = 5; // px radius for rounded corners
+
+/* Build a rounded-corner orthogonal path through waypoints.
+   waypoints: [{x,y}] — all segments are horizontal or vertical.
+   We insert arcs at each 90° turn. */
+function waypointsToPath(pts){
+  if(pts.length<2)return '';
+  const R=CORNER;
+  let d=`M${pts[0].x},${pts[0].y}`;
+  for(let i=1;i<pts.length;i++){
+    const prev=pts[i-1],curr=pts[i],next=pts[i+1];
+    if(!next){
+      // last segment: go straight
+      d+=` L${curr.x},${curr.y}`;
+      continue;
+    }
+    // Determine turn direction
+    const dx1=curr.x-prev.x, dy1=curr.y-prev.y;
+    const dx2=next.x-curr.x, dy2=next.y-curr.y;
+    const len1=Math.abs(dx1)+Math.abs(dy1);
+    const len2=Math.abs(dx2)+Math.abs(dy2);
+    if(len1<1||len2<1){d+=` L${curr.x},${curr.y}`;continue;}
+    const r=Math.min(R, len1/2, len2/2);
+    // Approach point (r before corner)
+    const ax=curr.x - (dx1/len1)*r;
+    const ay=curr.y - (dy1/len1)*r;
+    // Departure point (r after corner)
+    const bx=curr.x + (dx2/len2)*r;
+    const by=curr.y + (dy2/len2)*r;
+    d+=` L${ax},${ay} Q${curr.x},${curr.y} ${bx},${by}`;
+  }
+  return d;
+}
+
+/* Track which sub-lanes in each corridor are occupied per Y-range
+   to offset parallel lines and avoid overlap.
+   corridorLanes[corridorIdx] = array of used y-ranges */
+let corridorLaneMap={};
+let corridorLaneCount={};
+
+function assignLane(corridorIdx, y1, y2){
+  if(!corridorLaneMap[corridorIdx]) corridorLaneMap[corridorIdx]=[];
+  const yMin=Math.min(y1,y2), yMax=Math.max(y1,y2);
+  let lane=0;
+  // find lowest lane with no overlap
+  while(true){
+    const used=corridorLaneMap[corridorIdx].filter(e=>e.lane===lane);
+    const conflict=used.some(e=>!(e.yMax<yMin-2||e.yMin>yMax+2));
+    if(!conflict)break;
+    lane++;
+  }
+  corridorLaneMap[corridorIdx].push({lane,yMin,yMax});
+  return lane;
+}
+
+/* Column geometry — measured from SVG coordinate system */
+let colLeft=[]; // left edge of each semestre column in SVG coords
+let CARD_W_PX=168;
+let GAP_X_PX=18;
+const SEM_ORDER_MAP={"1":0,"2":1,"3":2,"4":3,"5":4,"6":5,"7":6,"8":7,"9":8};
+
+function semIndexOf(clave){
+  const m=byKey[clave];if(!m)return -1;
+  return SEM_ORDER_MAP[m.sem]??-1;
+}
+
+/* Center X of the corridor to the RIGHT of column ci */
+function corridorX(ci, lane){
+  // corridor between col ci and col ci+1
+  // corridor spans: [colLeft[ci]+CARD_W_PX, colLeft[ci]+CARD_W_PX+GAP_X_PX]
+  const leftEdge = colLeft[ci] + CARD_W_PX;
+  const rightEdge = leftEdge + GAP_X_PX;
+  const center = (leftEdge + rightEdge) / 2;
+  // offset lanes by 2.5px each
+  return center + (lane - 0.5) * 2.5;
+}
+
+function buildCorridorPath(x1,y1,x2,y2,srcCI,tgtCI){
+  /* Both going same direction: src right → corridor → target left */
+  corridorLaneMap={};  /* reset per render — shared across all paths */
+
+  if(srcCI===tgtCI){
+    /* same column: loop out to the right corridor, come back */
+    const ci=srcCI;
+    const lane=assignLane(ci,y1,y2);
+    const cx=corridorX(ci,lane)+lane*2;
+    const pts=[
+      {x:x1,y:y1},
+      {x:cx,y:y1},
+      {x:cx,y:y2},
+      {x:x2,y:y2},
+    ];
+    return waypointsToPath(pts);
+  }
+
+  if(srcCI<tgtCI){
+    /* Forward connection: exit right, travel through corridors, enter left */
+    /* Use the corridor immediately to the right of src column */
+    const ci=srcCI;
+    const lane=assignLane(ci,y1,y2);
+    const cx=corridorX(ci,lane);
+
+    if(tgtCI===srcCI+1){
+      /* Adjacent columns: one corridor */
+      const pts=[
+        {x:x1,y:y1},
+        {x:cx,y:y1},
+        {x:cx,y:y2},
+        {x:x2,y:y2},
+      ];
+      return waypointsToPath(pts);
+    } else {
+      /* Multi-column: travel horizontally at y2 level through card zones
+         — but y2 IS inside a card zone. Better: go at y2 straight across. */
+      const pts=[
+        {x:x1,y:y1},
+        {x:cx,y:y1},
+        {x:cx,y:y2},
+        {x:x2,y:y2},
+      ];
+      return waypointsToPath(pts);
+    }
+  }
+
+  /* Backward / same (shouldn't happen often): loop right */
+  const ci=Math.max(srcCI,tgtCI);
+  const lane=assignLane(ci,y1,y2);
+  const cx=corridorX(ci,lane)+40;
+  const pts=[
+    {x:x1,y:y1},
+    {x:cx,y:y1},
+    {x:cx,y:y2},
+    {x:x2,y:y2},
+  ];
+  return waypointsToPath(pts);
+}
+
+function idleColor(){
+  return getComputedStyle(document.documentElement).getPropertyValue('--arrow-idle').trim()||'rgba(255,255,255,0.42)';
+}
+
+function mkMarker(id,col,ns){
+  const mk=document.createElementNS(ns,'marker');
+  mk.setAttribute('id',id);mk.setAttribute('markerWidth','5');mk.setAttribute('markerHeight','5');
+  mk.setAttribute('refX','4.5');mk.setAttribute('refY','2.5');mk.setAttribute('orient','auto');
+  const p=document.createElementNS(ns,'polygon');
+  p.setAttribute('points','0 0.5, 4.5 2.5, 0 4.5');p.setAttribute('fill',col);
+  mk.appendChild(p);return mk;
+}
+
+function renderArrows(){
+  const ns='http://www.w3.org/2000/svg';
+  const svg=document.getElementById('arrows-svg');svg.innerHTML='';
+  const wrap=document.getElementById('gridWrap');
+  const sc=document.getElementById('scrollContainer');
+  const idle=idleColor();
+
+  const defs=document.createElementNS(ns,'defs');
+  defs.appendChild(mkMarker('arr-idle',idle,ns));
+  defs.appendChild(mkMarker('arr-prereq','#22c55e',ns));
+  defs.appendChild(mkMarker('arr-succ','#f59e0b',ns));
+  svg.appendChild(defs);
+
+  const wrapRect=wrap.getBoundingClientRect();
+  const scrollX=sc.scrollLeft;
+
+  /* Measure actual column positions from DOM */
+  const semCols=document.querySelectorAll('.semestre-col');
+  colLeft=[];
+  CARD_W_PX=168; GAP_X_PX=18;
+  semCols.forEach(col=>{
+    const r=col.getBoundingClientRect();
+    colLeft.push(r.left - wrapRect.left + scrollX);
+    CARD_W_PX=col.querySelector('.card')?.getBoundingClientRect().width||168;
+  });
+
+  /* Reset lane tracking */
+  corridorLaneMap={};
+
+  /* Group connections by corridor they'll use so we can pre-assign lanes
+     Pass 1: collect all (srcCI, y1, y2, tgtCI) */
+  const connData=[];
+  SERIACIONES.forEach(([src,tgt])=>{
+    const srcEl=document.getElementById('card-'+src);
+    const tgtEl=document.getElementById('card-'+tgt);
+    if(!srcEl||!tgtEl)return;
+    const sr=srcEl.getBoundingClientRect();
+    const tr=tgtEl.getBoundingClientRect();
+    const x1=sr.right - wrapRect.left + scrollX;
+    const y1=sr.top + sr.height/2 - wrapRect.top;
+    const x2=tr.left - wrapRect.left + scrollX;
+    const y2=tr.top + tr.height/2 - wrapRect.top;
+    const srcCI=semIndexOf(src);
+    const tgtCI=semIndexOf(tgt);
+    connData.push({src,tgt,x1,y1,x2,y2,srcCI,tgtCI});
+  });
+
+  /* Reset again for actual draw pass */
+  corridorLaneMap={};
+
+  connData.forEach(({src,tgt,x1,y1,x2,y2,srcCI,tgtCI})=>{
+    /* Determine which corridor the vertical segment travels in.
+       Strategy: always use the corridor right of srcCI (the column the src is in).
+       This guarantees the vertical segment is never inside a card column.        */
+    const ci = (srcCI >= 0 && srcCI < colLeft.length-1) ? srcCI : Math.max(0, tgtCI-1);
+    const lane = assignLane(ci, y1, y2);
+    /* Lane offset: spread multiple lines in the same corridor */
+    const LANE_SPACING = 3; /* px between parallel lines */
+    const maxLanes = Math.floor(GAP_X_PX / LANE_SPACING);
+    const laneOffset = (lane % maxLanes) * LANE_SPACING - (GAP_X_PX * 0.3);
+
+    /* Corridor X center */
+    const corrCenter = colLeft[ci] + CARD_W_PX + GAP_X_PX / 2 + laneOffset;
+
+    /* Build orthogonal path:
+       x1 → corrCenter (horizontal)
+       corrCenter, y1 → corrCenter, y2 (vertical)
+       corrCenter → x2 (horizontal) */
+    const pts=[
+      {x:x1, y:y1},
+      {x:corrCenter, y:y1},
+      {x:corrCenter, y:y2},
+      {x:x2, y:y2},
+    ];
+
+    const d=waypointsToPath(pts);
+    const path=document.createElementNS(ns,'path');
+    path.setAttribute('d',d);
+    path.setAttribute('fill','none');
+    path.setAttribute('stroke',idle);
+    path.setAttribute('stroke-width','1.6');
+    path.setAttribute('marker-end','url(#arr-idle)');
+    path.dataset.src=src;
+    path.dataset.tgt=tgt;
+    svg.appendChild(path);
+  });
+
+  const mr=document.getElementById('malla').getBoundingClientRect();
+  svg.setAttribute('width', mr.width + 60);
+  svg.setAttribute('height', mr.height + 60);
+}
+
+/* ══ HOVER ══ */
+function animatePath(p,color,markerUrl){
+  p.setAttribute('stroke',color);
+  p.setAttribute('stroke-width','2.2');
+  p.setAttribute('marker-end',markerUrl);
+  p.setAttribute('stroke-dasharray','10 6');
+  p.style.animation='march 1.4s linear infinite';
+}
+
+function onHover(clave){
+  const isPrereq=k=>prereqOf[clave]&&prereqOf[clave].includes(k);
+  const isSucc  =k=>successorOf[clave]&&successorOf[clave].includes(k);
+  const idle=idleColor();
+  document.querySelectorAll('#arrows-svg path').forEach(p=>{
+    const rel=p.dataset.src===clave||p.dataset.tgt===clave;
+    p.style.opacity=rel?'1':'0.12';
+    if(!rel){
+      p.style.animation='';p.setAttribute('stroke-dasharray','none');
+      p.setAttribute('stroke',idle);p.setAttribute('stroke-width','1.6');
+      p.setAttribute('marker-end','url(#arr-idle)');return;
+    }
+    if(p.dataset.src===clave) animatePath(p,'#f59e0b','url(#arr-succ)');
+    else animatePath(p,'#22c55e','url(#arr-prereq)');
+  });
+  Object.values(cardEls).forEach(el=>{
+    const k=el.id.replace('card-','');
+    const rel=k===clave||isPrereq(k)||isSucc(k);
+    el.classList.toggle('dimmed',!rel);
+    el.classList.remove('highlighted','prereq','successor');
+    if(k===clave)el.classList.add('highlighted');
+    else if(isPrereq(k))el.classList.add('prereq');
+    else if(isSucc(k))el.classList.add('successor');
+  });
+}
+
+function onLeave(){
+  if(activeCard){restorePanelHighlight();return;}
+  resetArrows();
+  Object.values(cardEls).forEach(el=>el.classList.remove('dimmed','highlighted','prereq','successor'));
+}
+
+function resetArrows(){
+  const idle=idleColor();
+  document.querySelectorAll('#arrows-svg path').forEach(p=>{
+    p.style.animation='';p.style.opacity='1';
+    p.setAttribute('stroke-dasharray','none');
+    p.setAttribute('stroke',idle);p.setAttribute('stroke-width','1.6');
+    p.setAttribute('marker-end','url(#arr-idle)');
+  });
+}
+
+function restorePanelHighlight(){
+  if(!activeCard)return;
+  const m=byKey[activeCard];if(!m)return;
+  const color=COLORS[m.linea]||'#888';
+  const idle=idleColor();
+  document.querySelectorAll('#arrows-svg path').forEach(p=>{
+    p.style.animation='';p.setAttribute('stroke-dasharray','none');p.style.opacity='1';
+    const isRel=p.dataset.src===activeCard||p.dataset.tgt===activeCard;
+    p.setAttribute('stroke',isRel?color:idle);
+    p.setAttribute('stroke-width',isRel?'2.2':'1.6');
+    p.setAttribute('marker-end',`url(#arr-${isRel?(p.dataset.src===activeCard?'succ':'prereq'):'idle'})`);
+  });
+}
+
+function applyFilter(){
+  const q=searchQ.toLowerCase();
+  Object.values(cardEls).forEach(el=>{
+    const clave=el.id.replace('card-','');
+    const m=byKey[clave];if(!m)return;
+    const matchL=activeFilters.size===0||activeFilters.has(m.linea);
+    const matchQ=!q||m.nombre.toLowerCase().includes(q)||m.clave.toLowerCase().includes(q);
+    el.classList.toggle('dimmed',!(matchL&&matchQ));
+  });
+}
+
+function openPanel(m){
+  activeCard=m.clave;
+  const color=COLORS[m.linea]||'#888';
+  const prereqs=(prereqOf[m.clave]||[]).map(k=>byKey[k]).filter(Boolean);
+  const succs=(successorOf[m.clave]||[]).map(k=>byKey[k]).filter(Boolean);
+  const idle=idleColor();
+  Object.values(cardEls).forEach(el=>{
+    const k=el.id.replace('card-','');
+    el.classList.remove('highlighted','prereq','successor','dimmed');
+    if(k===m.clave)el.classList.add('highlighted');
+    else if(prereqs.find(p=>p.clave===k))el.classList.add('prereq');
+    else if(succs.find(s=>s.clave===k))el.classList.add('successor');
+  });
+  document.querySelectorAll('#arrows-svg path').forEach(p=>{
+    p.style.animation='';p.setAttribute('stroke-dasharray','none');
+    const isRel=p.dataset.src===m.clave||p.dataset.tgt===m.clave;
+    p.setAttribute('stroke',isRel?color:idle);
+    p.setAttribute('stroke-width',isRel?'2.2':'1.6');
+    p.setAttribute('marker-end',`url(#arr-${isRel?(p.dataset.src===m.clave?'succ':'prereq'):'idle'})`);
+  });
+  document.getElementById('panelContent').innerHTML=`
+    <div class="panel-color-bar" style="background:${color}"></div>
+    <div class="panel-clave">${m.clave} · Semestre ${m.sem}</div>
+    <div class="panel-name">${m.nombre}</div>
+    <div class="linea-badge" style="background:${color}22;color:${color}">${m.linea}</div>
+    <div class="panel-stats">
+      <div class="panel-stat"><div class="panel-stat-num">${m.cr}</div><div class="panel-stat-lbl">Créditos</div></div>
+      <div class="panel-stat"><div class="panel-stat-num">${m.uc}</div><div class="panel-stat-lbl">Unidades cobro</div></div>
+    </div>
+    ${prereqs.length?`<div><div class="panel-section">Prerequisitos (${prereqs.length})</div>${prereqs.map(p=>`
+      <div class="rel-card" style="border-left-color:#22c55e" onclick="openPanel(byKey['${p.clave}'])">
+        <div class="rel-name">${p.nombre}</div><div class="rel-clave">${p.clave} · Sem. ${p.sem}</div>
+      </div>`).join('')}</div>`:''}
+    ${succs.length?`<div><div class="panel-section">Da acceso a (${succs.length})</div>${succs.map(s=>`
+      <div class="rel-card" style="border-left-color:#f59e0b" onclick="openPanel(byKey['${s.clave}'])">
+        <div class="rel-name">${s.nombre}</div><div class="rel-clave">${s.clave} · Sem. ${s.sem}</div>
+      </div>`).join('')}</div>`:''}
+    ${!prereqs.length&&!succs.length?'<div style="color:var(--text2);font-size:13px;text-align:center;padding:20px 0">Sin seriaciones</div>':''}`;
+  document.getElementById('panel').classList.add('open');
+  document.getElementById('overlay').classList.add('open');
+}
+
+function closePanel(){
+  document.getElementById('panel').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+  activeCard=null;resetArrows();
+  Object.values(cardEls).forEach(el=>el.classList.remove('highlighted','prereq','successor','dimmed'));
+}
+
+/* ══ THEME ══ */
+document.getElementById('themeToggle').onclick=()=>{
+  isDark=!isDark;
+  document.documentElement.setAttribute('data-theme',isDark?'dark':'light');
+  document.getElementById('themeLabel').textContent=isDark?'Modo claro':'Modo oscuro';
+  setTimeout(()=>{renderArrows();if(activeCard)restorePanelHighlight();},30);
+};
+
+/* ══ PDF ══ */
+document.getElementById('pdfBtn').onclick=async()=>{
+  closePanel();
+  const lbl=document.getElementById('pdfLabel');lbl.textContent='Generando…';
+  document.getElementById('pdfBtn').style.opacity='.6';
+  await new Promise(r=>setTimeout(r,100));
+  const el=document.getElementById('gridWrap');
+  const sc=document.getElementById('scrollContainer');
+  const prevOverflow=sc.style.overflow;sc.style.overflow='visible';
+  try{
+    const bgColor=isDark?'#0f1117':'#eef0f5';
+    const canvas=await html2canvas(el,{
+      scale:1.8,useCORS:true,backgroundColor:bgColor,logging:false,
+      width:el.scrollWidth,height:el.scrollHeight,windowWidth:el.scrollWidth+200,
+    });
+    sc.style.overflow=prevOverflow;
+    const imgData=canvas.toDataURL('image/png');
+    const {jsPDF}=window.jspdf;
+    const mmW=canvas.width/1.8/3.7795+12;
+    const mmH=canvas.height/1.8/3.7795+12;
+    const doc=new jsPDF({orientation:'landscape',unit:'mm',format:[mmW,mmH]});
+    doc.addImage(imgData,'PNG',6,6,mmW-12,mmH-12);
+    doc.save('IDA_plan_estudios.pdf');
+  }catch(e){sc.style.overflow=prevOverflow;alert('Error: '+e.message);}
+  lbl.textContent='PDF';document.getElementById('pdfBtn').style.opacity='1';
+};
+
+/* ══ SEARCH — listener registrado en INIT ══ */
+
+/* ══ REBUILD COMPLETO (API pública + recarga desde Sheets) ══ */
+window.rebuildAll=async function(){
+  await loadFromSheets();
+};
+
+/* ══ BOOT — arranca la UI una vez que los datos están cargados ══ */
+function bootApp(){
+  rebuildLookups();
+  renderStats();renderChips();renderLegend();renderMalla();renderOptativas();
+  requestAnimationFrame(()=>requestAnimationFrame(()=>renderArrows()));
+}
+
+/* ══ INIT ══ */
+document.getElementById('closePanel').onclick=closePanel;
+document.getElementById('overlay').onclick=closePanel;
+document.getElementById('searchInput').addEventListener('input',e=>{searchQ=e.target.value;applyFilter()});
+window.addEventListener('resize',()=>renderArrows());
+document.getElementById('scrollContainer').addEventListener('scroll',()=>renderArrows());
+window.byKey=byKey;window.openPanel=openPanel;
+
+/* Arranca cargando desde Google Sheets */
+loadFromSheets();
+</script>
+</body>
+</html>
