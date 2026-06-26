@@ -622,11 +622,19 @@ function mkMarker(id,col,ns){
   mk.appendChild(p);return mk;
 }
 
+/* Devuelve {x,y,w,h} de un elemento relativo al gridWrap,
+   usando offsetLeft/offsetTop para ser inmune al scroll y al viewport. */
+function elRect(el){
+  const wrap=document.getElementById('gridWrap');
+  let ox=0,oy=0,ow=el.offsetWidth,oh=el.offsetHeight;
+  let cur=el;
+  while(cur&&cur!==wrap){ox+=cur.offsetLeft;oy+=cur.offsetTop;cur=cur.offsetParent;}
+  return{x:ox,y:oy,w:ow,h:oh};
+}
+
 function renderArrows(){
   const ns='http://www.w3.org/2000/svg';
   const svg=document.getElementById('arrows-svg');svg.innerHTML='';
-  const wrap=document.getElementById('gridWrap');
-  const sc=document.getElementById('scrollContainer');
   const idle=idleColor();
 
   const defs=document.createElementNS(ns,'defs');
@@ -635,83 +643,64 @@ function renderArrows(){
   defs.appendChild(mkMarker('arr-succ','#f59e0b',ns));
   svg.appendChild(defs);
 
-  const wrapRect=wrap.getBoundingClientRect();
-  const scrollX=sc.scrollLeft;
-
-  /* Measure actual column positions from DOM */
+  /* Medir columnas con offsetLeft (immune a scroll y viewport) */
   const semCols=document.querySelectorAll('.semestre-col');
-  colLeft=[];
-  CARD_W_PX=168; GAP_X_PX=18;
+  colLeft=[];GAP_X_PX=18;CARD_W_PX=168;
   semCols.forEach(col=>{
-    const r=col.getBoundingClientRect();
-    colLeft.push(r.left - wrapRect.left + scrollX);
-    CARD_W_PX=col.querySelector('.card')?.getBoundingClientRect().width||168;
+    const wrap=document.getElementById('gridWrap');
+    let ox=0;let cur=col;
+    while(cur&&cur!==wrap){ox+=cur.offsetLeft;cur=cur.offsetParent;}
+    colLeft.push(ox);
+    const card=col.querySelector('.card');
+    if(card)CARD_W_PX=card.offsetWidth;
   });
 
-  /* Reset lane tracking */
+  if(colLeft.length===0)return; /* DOM aún no está listo */
+
   corridorLaneMap={};
 
-  /* Group connections by corridor they'll use so we can pre-assign lanes
-     Pass 1: collect all (srcCI, y1, y2, tgtCI) */
+  /* Recolectar conexiones */
   const connData=[];
   SERIACIONES.forEach(([src,tgt])=>{
     const srcEl=document.getElementById('card-'+src);
     const tgtEl=document.getElementById('card-'+tgt);
     if(!srcEl||!tgtEl)return;
-    const sr=srcEl.getBoundingClientRect();
-    const tr=tgtEl.getBoundingClientRect();
-    const x1=sr.right - wrapRect.left + scrollX;
-    const y1=sr.top + sr.height/2 - wrapRect.top;
-    const x2=tr.left - wrapRect.left + scrollX;
-    const y2=tr.top + tr.height/2 - wrapRect.top;
+    const sr=elRect(srcEl);
+    const tr=elRect(tgtEl);
+    if(!sr.w||!tr.w)return; /* tarjeta sin dimensiones aún */
+    const x1=sr.x+sr.w;          /* borde derecho de origen */
+    const y1=sr.y+sr.h/2;        /* centro vertical de origen */
+    const x2=tr.x;               /* borde izquierdo de destino */
+    const y2=tr.y+tr.h/2;        /* centro vertical de destino */
     const srcCI=semIndexOf(src);
     const tgtCI=semIndexOf(tgt);
     connData.push({src,tgt,x1,y1,x2,y2,srcCI,tgtCI});
   });
 
-  /* Reset again for actual draw pass */
   corridorLaneMap={};
 
   connData.forEach(({src,tgt,x1,y1,x2,y2,srcCI,tgtCI})=>{
-    /* Determine which corridor the vertical segment travels in.
-       Strategy: always use the corridor right of srcCI (the column the src is in).
-       This guarantees the vertical segment is never inside a card column.        */
-    const ci = (srcCI >= 0 && srcCI < colLeft.length-1) ? srcCI : Math.max(0, tgtCI-1);
-    const lane = assignLane(ci, y1, y2);
-    /* Lane offset: spread multiple lines in the same corridor */
-    const LANE_SPACING = 3; /* px between parallel lines */
-    const maxLanes = Math.floor(GAP_X_PX / LANE_SPACING);
-    const laneOffset = (lane % maxLanes) * LANE_SPACING - (GAP_X_PX * 0.3);
+    const ci=(srcCI>=0&&srcCI<colLeft.length-1)?srcCI:Math.max(0,tgtCI-1);
+    const lane=assignLane(ci,y1,y2);
+    const LANE_SPACING=3;
+    const maxLanes=Math.max(1,Math.floor(GAP_X_PX/LANE_SPACING));
+    const laneOffset=(lane%maxLanes)*LANE_SPACING-(GAP_X_PX*0.3);
+    const corrCenter=colLeft[ci]+CARD_W_PX+GAP_X_PX/2+laneOffset;
 
-    /* Corridor X center */
-    const corrCenter = colLeft[ci] + CARD_W_PX + GAP_X_PX / 2 + laneOffset;
-
-    /* Build orthogonal path:
-       x1 → corrCenter (horizontal)
-       corrCenter, y1 → corrCenter, y2 (vertical)
-       corrCenter → x2 (horizontal) */
-    const pts=[
-      {x:x1, y:y1},
-      {x:corrCenter, y:y1},
-      {x:corrCenter, y:y2},
-      {x:x2, y:y2},
-    ];
-
+    const pts=[{x:x1,y:y1},{x:corrCenter,y:y1},{x:corrCenter,y:y2},{x:x2,y:y2}];
     const d=waypointsToPath(pts);
     const path=document.createElementNS(ns,'path');
-    path.setAttribute('d',d);
-    path.setAttribute('fill','none');
-    path.setAttribute('stroke',idle);
-    path.setAttribute('stroke-width','1.6');
+    path.setAttribute('d',d);path.setAttribute('fill','none');
+    path.setAttribute('stroke',idle);path.setAttribute('stroke-width','1.6');
     path.setAttribute('marker-end','url(#arr-idle)');
-    path.dataset.src=src;
-    path.dataset.tgt=tgt;
+    path.dataset.src=src;path.dataset.tgt=tgt;
     svg.appendChild(path);
   });
 
-  const mr=document.getElementById('malla').getBoundingClientRect();
-  svg.setAttribute('width', mr.width + 60);
-  svg.setAttribute('height', mr.height + 60);
+  /* Dimensionar SVG al tamaño real del contenido */
+  const malla=document.getElementById('malla');
+  svg.setAttribute('width',malla.scrollWidth+80);
+  svg.setAttribute('height',malla.scrollHeight+80);
 }
 
 /* ══ HOVER ══ */
@@ -885,7 +874,12 @@ window.rebuildAll=async function(){
 function bootApp(){
   rebuildLookups();
   renderStats();renderChips();renderLegend();renderMalla();renderOptativas();
-  requestAnimationFrame(()=>requestAnimationFrame(()=>renderArrows()));
+  /* Espera a que el navegador pinte el DOM completo antes de medir posiciones.
+     Con datos async el layout puede no estar listo en el primer frame. */
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    renderArrows();
+    setTimeout(renderArrows, 400);   /* segundo intento por si las fuentes desplazan el layout */
+  }));
 }
 
 /* ══ INIT ══ */
